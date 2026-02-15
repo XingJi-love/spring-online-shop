@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.shop.mapper.DashboardMapper">
+    
+    <!-- 获取指定日期的销售额 -->
+    <select id="getSalesByDate" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(total_amount), 0)
+        FROM tb_order
+        WHERE DATE(create_time) = #{date}
+        AND status IN (1, 2, 3)
+    </select>
+    
+    <!-- 获取指定日期的订单数 -->
+    <select id="getOrderCountByDate" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_order
+        WHERE DATE(create_time) = #{date}
+    </select>
+    
+    <!-- 获取指定日期的新增会员数 -->
+    <select id="getNewUserCountByDate" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_user
+        WHERE DATE(create_time) = #{date}
+        AND role = 0
+    </select>
+    
+    <!-- 获取库存告急商品数量 -->
+    <select id="getLowStockProductCount" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_product
+        WHERE stock &lt; #{threshold}
+        AND status = 1
+    </select>
+    
+    <!-- 获取最近N天的销售数据 -->
+    <select id="getWeeklySales" resultType="map">
+        SELECT 
+            DATE(create_time) as date,
+            COALESCE(SUM(total_amount), 0) as sales
+        FROM tb_order
+        WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        AND status IN (1, 2, 3)
+        GROUP BY DATE(create_time)
+        ORDER BY date ASC
+    </select>
+    
+    <!-- 获取商品分类占比 -->
+    <select id="getCategoryDistribution" resultType="map">
+        SELECT 
+            c.id as categoryId,
+            c.name as categoryName,
+            COUNT(p.id) as productCount,
+            ROUND(COUNT(p.id) * 100.0 / (SELECT COUNT(*) FROM tb_product WHERE status = 1), 2) as percentage
+        FROM tb_category c
+        LEFT JOIN tb_product p ON c.id = p.category_id AND p.status = 1
+        WHERE c.status = 1
+        GROUP BY c.id, c.name
+        HAVING productCount > 0
+        ORDER BY productCount DESC
+    </select>
+    
+    <!-- 获取最新订单列表 -->
+    <select id="getRecentOrders" resultType="com.shop.domain.Order">
+        SELECT 
+            o.id,
+            o.order_no as orderNo,
+            o.user_id as userId,
+            o.total_amount as totalAmount,
+            o.status,
+            o.receiver_name as receiverName,
+            o.receiver_phone as receiverPhone,
+            o.receiver_address as receiverAddress,
+            o.create_time as createTime,
+            u.real_name as userName,
+            u.username,
+            (SELECT COUNT(*) FROM tb_order_item WHERE order_id = o.id) as itemCount
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        ORDER BY o.create_time DESC
+        LIMIT #{limit}
+    </select>
+    
+    <!-- 获取热销商品列表 -->
+    <select id="getTopProducts" resultType="map">
+        SELECT 
+            p.id,
+            p.name,
+            p.image,
+            p.price,
+            p.stock,
+            p.sales as salesCount,
+            c.name as categoryName
+        FROM tb_product p
+        LEFT JOIN tb_category c ON p.category_id = c.id
+        WHERE p.status = 1
+        ORDER BY p.sales DESC
+        LIMIT #{limit}
+    </select>
+    
+    <!-- 获取总商品数 -->
+    <select id="getTotalProducts" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_product
+        WHERE status = 1
+    </select>
+    
+    <!-- 获取总用户数 -->
+    <select id="getTotalUsers" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_user
+        WHERE role = 0
+    </select>
+    
+    <!-- 获取总订单数 -->
+    <select id="getTotalOrders" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_order
+    </select>
+    
+    <!-- 获取总销售额 -->
+    <select id="getTotalRevenue" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(total_amount), 0)
+        FROM tb_order
+        WHERE status IN (1, 2, 3)
+    </select>
+    
+</mapper>

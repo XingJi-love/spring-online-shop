@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.CartMapper">
+
+    <resultMap id="BaseResultMap" type="Cart">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="product_id" property="productId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="create_time" property="createTime"/>
+        <result column="product_name" property="productName"/>
+        <result column="product_price" property="productPrice"/>
+        <result column="product_image" property="productImage"/>
+        <result column="product_stock" property="productStock"/>
+        <result column="product_description" property="productDescription"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT c.*, p.name AS product_name, p.price AS product_price, 
+               p.image AS product_image, p.stock AS product_stock,
+               p.description AS product_description
+        FROM tb_cart c
+        LEFT JOIN tb_product p ON c.product_id = p.id
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="findByUserIdAndProductId" resultMap="BaseResultMap">
+        SELECT * FROM tb_cart
+        WHERE user_id = #{userId} AND product_id = #{productId}
+    </select>
+
+    <insert id="insert" parameterType="Cart" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tb_cart (user_id, product_id, quantity)
+        VALUES (#{userId}, #{productId}, #{quantity})
+    </insert>
+
+    <update id="update" parameterType="Cart">
+        UPDATE tb_cart
+        <set>
+            <if test="quantity != null">quantity = #{quantity},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tb_cart WHERE id = #{id}
+    </delete>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT c.*, p.name AS product_name, p.price AS product_price, 
+               p.image AS product_image, p.stock AS product_stock,
+               p.description AS product_description
+        FROM tb_cart c
+        LEFT JOIN tb_product p ON c.product_id = p.id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.create_time DESC
+    </select>
+
+    <delete id="deleteByUserId">
+        DELETE FROM tb_cart WHERE user_id = #{userId}
+    </delete>
+
+    <update id="updateQuantity">
+        UPDATE tb_cart SET quantity = #{quantity} WHERE id = #{id}
+    </update>
+
+</mapper>

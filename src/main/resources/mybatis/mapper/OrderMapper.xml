@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shop.mapper.OrderMapper">
+
+    <resultMap id="BaseResultMap" type="Order">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="status" property="status"/>
+        <result column="receiver_name" property="receiverName"/>
+        <result column="receiver_phone" property="receiverPhone"/>
+        <result column="receiver_address" property="receiverAddress"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="username" property="username"/>
+        <result column="user_real_name" property="userRealName"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="findByOrderNo" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        WHERE o.order_no = #{orderNo}
+    </select>
+
+    <insert id="insert" parameterType="Order" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tb_order (order_no, user_id, total_amount, status, receiver_name, 
+                             receiver_phone, receiver_address, remark)
+        VALUES (#{orderNo}, #{userId}, #{totalAmount}, #{status}, #{receiverName}, 
+                #{receiverPhone}, #{receiverAddress}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="Order">
+        UPDATE tb_order
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="receiverName != null">receiver_name = #{receiverName},</if>
+            <if test="receiverPhone != null">receiver_phone = #{receiverPhone},</if>
+            <if test="receiverAddress != null">receiver_address = #{receiverAddress},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tb_order WHERE id = #{id}
+    </delete>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        WHERE o.user_id = #{userId} 
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="findByPage" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        ORDER BY o.create_time DESC 
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="findByUserIdAndPage" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        WHERE o.user_id = #{userId} 
+        ORDER BY o.create_time DESC 
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM tb_order
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM tb_order WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByUserIdAndStatus" resultType="int">
+        SELECT COUNT(*) FROM tb_order 
+        WHERE user_id = #{userId} AND status = #{status}
+    </select>
+
+    <select id="findByUserIdAndStatusAndPage" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        WHERE o.user_id = #{userId} AND o.status = #{status}
+        ORDER BY o.create_time DESC 
+        LIMIT #{start}, #{pageSize}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE tb_order 
+        SET status = #{status}
+        <if test="status == 1">
+            , pay_time = NOW()
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <select id="findRecentOrders" resultMap="BaseResultMap">
+        SELECT o.*, u.username, u.real_name as user_real_name
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.id
+        WHERE o.user_id = #{userId} 
+        ORDER BY o.create_time DESC 
+        LIMIT #{limit}
+    </select>
+
+</mapper>
