@@ -1,361 +1,222 @@
-# 在线商城管理系统 - SSM版本
+# 小兔鲜儿商城（shop-ssm）
 
-## 项目简介
+<p align="center">
+  <img src="src/main/webapp/logo/Rabbit.svg" width="120" alt="小兔鲜儿 Logo" />
+</p>
 
-这是一个基于SSM（Spring + Spring MVC + MyBatis）框架开发的在线商城管理系统，提供完整的电商功能，包括商品浏览、购物车、订单管理以及后台管理等功能。
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white" alt="Java 17" />
+  <img src="https://img.shields.io/badge/Spring-6.1.3-6DB33F?logo=spring&logoColor=white" alt="Spring 6.1.3" />
+  <img src="https://img.shields.io/badge/MyBatis-3.5.16-DC382D" alt="MyBatis 3.5.16" />
+  <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white" alt="MySQL 8.0" />
+  <img src="https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white" alt="Maven" />
+</p>
+
+一个基于 **Spring + Spring MVC + MyBatis（SSM）** 的电商系统，包含：
+
+- 前台用户端：商品浏览、购物车、下单、订单管理、个人中心
+- 后台管理端：商品/订单/用户/分类管理 + 数据看板
+- 完整 MVC 分层：Controller / Service / Mapper / JSP 页面
+
+适合用于 SSM 课程设计、Java Web 项目实战、简历项目展示。
+
+## 功能概览
+
+### 前台用户端
+
+- 用户注册、登录、退出（含验证码）
+- 商品列表（分页、分类、关键字、价格区间、排序）
+- 商品详情页
+- 购物车（添加、修改数量、删除、批量删除、清空、数量统计）
+- 订单创建、订单列表、订单详情
+- 订单状态流转：取消、支付、确认收货、删除
+- 个人中心：资料修改、密码修改、头像上传
+
+### 后台管理端
+
+- 后台控制台（总订单、销售额、用户数、商品数、7 日趋势、热销商品等）
+- 商品管理（分页、筛选、增删改、上下架）
+- 订单管理（分页、详情、状态更新、删除）
+- 用户管理（分页、启用/禁用、删除）
+- 分类管理（列表、增删改）
+- 权限控制：管理员拦截器保护 `/admin/**`
 
 ## 技术栈
 
-### 后端技术
-- **Spring 5.3.20** - IoC容器和依赖注入
-- **Spring MVC** - MVC框架和RESTful API
-- **MyBatis 3.5.10** - ORM框架
-- **MySQL 5.7+** - 关系型数据库
-- **Druid** - 数据库连接池
-- **Maven** - 项目构建和依赖管理
+| 层 | 技术 |
+|---|---|
+| 后端框架 | Spring 6.1.3、Spring MVC |
+| 持久层 | MyBatis 3.5.16、MyBatis-Spring 3.0.3 |
+| 数据库 | MySQL 8.0、Druid 连接池 |
+| 视图层 | JSP、JSTL、JavaScript、Ajax |
+| 构建工具 | Maven（WAR 打包） |
+| 运行环境 | JDK 17、Jakarta Servlet 6.0、Tomcat 10.1+ |
 
-### 前端技术
-- **JSP** - 页面展示
-- **JSTL + EL** - JSP标签库
-- **JavaScript** - 页面交互
-- **Ajax** - 异步请求
+## 系统架构
 
-### 开发工具
-- **IntelliJ IDEA** - 开发IDE
-- **Tomcat 8.5+** - Web服务器
-- **Git** - 版本控制
+```text
+Browser/JSP
+    -> Spring MVC Controller
+        -> Service (@Transactional)
+            -> MyBatis Mapper
+                -> MySQL
+```
 
 ## 项目结构
 
+```text
+shop-ssm
+├─ src/main/java/com/shop
+│  ├─ controller            # 前台控制器
+│  ├─ controller/admin      # 后台控制器
+│  ├─ service               # 业务接口
+│  ├─ service/impl          # 业务实现
+│  ├─ mapper                # MyBatis Mapper 接口
+│  ├─ domain                # 实体类
+│  └─ interceptor           # 登录/管理员拦截器
+├─ src/main/resources
+│  ├─ spring                # Spring & Spring MVC 配置
+│  ├─ mybatis/mapper        # MyBatis XML
+│  └─ jdbc.properties       # 数据库连接配置
+├─ src/main/webapp
+│  ├─ WEB-INF/views         # JSP 页面（前台 + 后台）
+│  ├─ product               # 商品图片
+│  ├─ avatar                # 用户头像上传目录
+│  ├─ logo/img/lb/css       # 静态资源
+│  └─ WEB-INF/web.xml       # Web 配置
+├─ database/shop_db.sql     # 数据库脚本（建库 + 表结构 + 初始化数据）
+└─ pom.xml
 ```
-shop-ssm/
-├── src/main/
-│   ├── java/com/shop/
-│   │   ├── controller/          # Spring MVC控制器
-│   │   │   ├── admin/          # 后台管理控制器
-│   │   │   ├── IndexController.java
-│   │   │   ├── UserController.java
-│   │   │   ├── ProductController.java
-│   │   │   ├── CartController.java
-│   │   │   └── OrderController.java
-│   │   ├── service/            # 业务逻辑层
-│   │   │   ├── impl/           # Service实现类
-│   │   │   ├── UserService.java
-│   │   │   ├── ProductService.java
-│   │   │   ├── CategoryService.java
-│   │   │   ├── OrderService.java
-│   │   │   └── CartService.java
-│   │   ├── mapper/             # MyBatis Mapper接口
-│   │   │   ├── UserMapper.java
-│   │   │   ├── ProductMapper.java
-│   │   │   ├── CategoryMapper.java
-│   │   │   ├── OrderMapper.java
-│   │   │   ├── OrderItemMapper.java
-│   │   │   └── CartMapper.java
-│   │   ├── domain/             # 实体类
-│   │   │   ├── User.java
-│   │   │   ├── Product.java
-│   │   │   ├── Category.java
-│   │   │   ├── Order.java
-│   │   │   ├── OrderItem.java
-│   │   │   ├── Cart.java
-│   │   │   └── PageBean.java
-│   │   ├── interceptor/        # 拦截器
-│   │   │   ├── LoginInterceptor.java
-│   │   │   └── AdminInterceptor.java
-│   │   └── utils/              # 工具类
-│   │       ├── JDBCUtils.java
-│   │       ├── MD5Utils.java
-│   │       └── VerifyCodeUtils.java
-│   ├── resources/
-│   │   ├── spring/
-│   │   │   ├── spring-context.xml      # Spring核心配置
-│   │   │   └── spring-mvc.xml          # Spring MVC配置
-│   │   ├── mybatis/
-│   │   │   ├── mybatis-config.xml      # MyBatis配置
-│   │   │   └── mapper/                 # Mapper XML文件
-│   │   ├── jdbc.properties             # 数据库配置
-│   │   └── logback.xml                 # 日志配置
-│   └── webapp/
-│       ├── WEB-INF/
-│       │   ├── views/                  # JSP页面
-│       │   │   ├── admin/             # 后台页面
-│       │   │   └── *.jsp              # 前台页面
-│       │   └── web.xml                # Web配置
-│       ├── product/                    # 商品图片
-│       ├── static/                     # 静态资源
-│       └── index.jsp                   # 首页
-├── database/
-│   └── shop_db.sql                     # 数据库脚本
-├── pom.xml                             # Maven配置
-└── README.md                           # 项目说明
-```
-
-## 功能模块
-
-### 前台功能
-- ✅ 用户注册/登录（含验证码）
-- ✅ 个人信息管理
-- ✅ 密码修改
-- ✅ 商品浏览（分页、搜索、分类筛选）
-- ✅ 商品详情查看
-- ✅ 购物车管理（添加、修改、删除）
-- ✅ 订单创建
-- ✅ 订单查询
-- ✅ 订单详情查看
-
-### 后台功能
-- ✅ 管理员登录
-- ✅ 商品管理（增删改查、上下架）
-- ✅ 分类管理（增删改查）
-- ✅ 订单管理（查看、状态更新）
-- ✅ 用户管理（查看、启用/禁用）
 
 ## 快速开始
 
 ### 1. 环境要求
-- JDK 1.8+
-- Maven 3.6+
-- MySQL 5.7+
-- Tomcat 8.5+
 
-### 2. 数据库配置
+- JDK 17+
+- Maven 3.8+
+- MySQL 8.0+
+- Tomcat 10.1+
 
-**创建数据库：**
-```sql
-CREATE DATABASE shop_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+> 说明：项目使用 `jakarta.servlet`（Servlet 6.0），建议使用 Tomcat 10.1 及以上版本。
 
-**导入数据：**
+### 2. 克隆项目
+
 ```bash
-mysql -u root -p shop_db < database/shop_db.sql
+git clone <your-repo-url>
+cd shop-ssm
 ```
 
-**修改配置：**
-编辑 `src/main/resources/jdbc.properties`
+### 3. 初始化数据库
+
+`database/shop_db.sql` 已包含建库、建表和初始数据。
+
+```bash
+mysql -u root -p < database/shop_db.sql
+```
+
+### 4. 修改数据库连接
+
+编辑 `src/main/resources/jdbc.properties`：
+
 ```properties
+jdbc.url=jdbc:mysql://localhost:3306/shop_db?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8
 jdbc.username=root
-jdbc.password=你的密码
+jdbc.password=你的数据库密码
 ```
 
-### 3. 构建项目
+### 5. 构建项目
 
 ```bash
-# 下载依赖
-mvn clean install
-
-# 编译项目
-mvn clean compile
-
-# 打包项目
-mvn clean package
+mvn clean package -DskipTests
 ```
 
-### 4. 部署运行
+打包完成后生成：`target/shop-ssm.war`
 
-**方式一：IDEA运行**
-1. 配置Tomcat服务器
-2. 部署war exploded
-3. 启动Tomcat
-4. 访问 http://localhost:8080/shop-ssm/
+### 6. 部署运行
 
-**方式二：Tomcat部署**
-1. 复制 `target/shop-ssm.war` 到 `$TOMCAT_HOME/webapps/`
-2. 启动Tomcat
-3. 访问 http://localhost:8080/shop-ssm/
+将 `target/shop-ssm.war` 部署到 Tomcat 的 `webapps/` 目录，启动 Tomcat 后访问：
 
-### 5. 测试账号
-
-**创建管理员账号：**
-```sql
-INSERT INTO tb_user (username, password, real_name, role, status) 
-VALUES ('admin', MD5('admin123'), '管理员', 1, 1);
+```text
+http://localhost:8080/shop-ssm/
 ```
 
-**创建测试用户：**
-```sql
-INSERT INTO tb_user (username, password, real_name, role, status) 
-VALUES ('test', MD5('123456'), '测试用户', 0, 1);
-```
+## 默认测试账号
 
-## API接口
+数据库脚本中预置了两个账号（密码均为 `123456`，MD5 存储）：
 
-### 用户相关
-- `POST /user/login` - 用户登录
-- `POST /user/register` - 用户注册
-- `GET /user/verifyCode` - 获取验证码
-- `GET /user/logout` - 退出登录
-- `GET /user/info` - 个人信息
-- `POST /user/update` - 更新信息
-- `POST /user/changePassword` - 修改密码
+| 账号 | 密码 | 角色 |
+|---|---|---|
+| admin | 123456 | 管理员 |
+| user1 | 123456 | 普通用户 |
 
-### 商品相关
-- `GET /product/list` - 商品列表
-- `GET /product/detail/{id}` - 商品详情
+## 主要路由入口
 
-### 购物车相关
-- `POST /cart/add` - 添加到购物车
-- `GET /cart/list` - 查看购物车
-- `POST /cart/updateQuantity` - 更新数量
-- `DELETE /cart/delete/{id}` - 删除商品
+### 前台
 
-### 订单相关
-- `POST /order/create` - 创建订单
-- `GET /order/list` - 订单列表
-- `GET /order/detail/{id}` - 订单详情
-- `PUT /order/cancel/{id}` - 取消订单
+- `/`、`/index`：首页
+- `/user/toLogin`：登录页
+- `/user/toRegister`：注册页
+- `/product/list`：商品列表
+- `/product/detail?id=xx`：商品详情
+- `/cart/list`：购物车
+- `/order/list`：我的订单
+- `/user/info`：个人中心
 
-### 后台管理
-- `GET /admin/product/list` - 商品管理
-- `POST /admin/product/add` - 添加商品
-- `POST /admin/product/update` - 更新商品
-- `DELETE /admin/product/delete/{id}` - 删除商品
-- `GET /admin/category/list` - 分类管理
-- `GET /admin/order/list` - 订单管理
-- `GET /admin/user/list` - 用户管理
+### 后台
 
-## 核心特性
+- `/admin/dashboard`：管理控制台
+- `/admin/product/list`：商品管理
+- `/admin/order/list`：订单管理
+- `/admin/user/list`：用户管理
+- `/admin/category/list`：分类管理
 
-### 1. 依赖注入
-使用Spring IoC容器管理对象，实现松耦合：
-```java
-@Service
-public class UserServiceImpl implements UserService {
-    @Autowired
-    private UserMapper userMapper;
-}
-```
+## 订单状态说明
 
-### 2. 声明式事务
-使用@Transactional注解管理事务：
-```java
-@Service
-@Transactional
-public class OrderServiceImpl implements OrderService {
-    // 方法自动开启事务
-}
-```
+| 状态码 | 含义 |
+|---|---|
+| 0 | 待支付 |
+| 1 | 已支付 / 待发货 |
+| 2 | 已发货 |
+| 3 | 已完成 |
+| 4 | 已取消 |
 
-### 3. ORM映射
-使用MyBatis简化数据库操作：
-```xml
-<select id="findById" resultMap="BaseResultMap">
-    SELECT * FROM tb_user WHERE id = #{id}
-</select>
-```
+## 开发说明
 
-### 4. RESTful API
-使用Spring MVC注解支持REST风格：
-```java
-@GetMapping("/product/detail/{id}")
-public String detail(@PathVariable Integer id, Model model) {
-    // ...
-}
-```
-
-### 5. 拦截器
-使用Spring MVC拦截器实现权限控制：
-```java
-public class LoginInterceptor implements HandlerInterceptor {
-    @Override
-    public boolean preHandle(HttpServletRequest request, 
-                            HttpServletResponse response, 
-                            Object handler) {
-        // 登录验证
-    }
-}
-```
-
-## 项目文档
-
-- **SSM重构说明.md** - 详细的架构说明和技术选型
-- **迁移指南.md** - 从旧架构迁移的代码对照
-- **快速启动指南.md** - 详细的启动教程
-- **迁移完成报告.md** - 迁移工作总结
-- **启动前检查清单.md** - 启动前的完整检查清单
+- 项目已配置登录拦截器与管理员拦截器：
+  - 登录拦截：除首页、登录/注册、部分商品展示和静态资源外，其他路径需要登录
+  - 管理员拦截：`/admin/**` 仅管理员可访问
+- 头像上传接口为 `/user/uploadAvatar`，文件会保存到运行目录的 `/avatar` 下，并尝试同步到源码目录
+- 日志配置文件：`src/main/resources/logback.xml`
 
 ## 常见问题
 
-### 1. 404错误
-- 检查Controller的@RequestMapping路径
-- 检查JSP文件是否在WEB-INF/views目录
-- 检查视图解析器配置
+### 1. JSP 无法访问 / 报 404
 
-### 2. 500错误
-- 查看控制台日志
-- 检查Spring配置文件
-- 检查数据库连接
+优先检查是否使用了 **Tomcat 10.1+**，以及访问路径是否为：
+`http://localhost:8080/shop-ssm/`
 
-### 3. Bean注入失败
-- 检查@Service、@Controller注解
-- 检查包扫描配置
-- 检查Spring配置文件加载
+### 2. 登录验证码校验失败
 
-### 4. MyBatis映射错误
-- 检查Mapper接口和XML的namespace
-- 检查方法名是否一致
-- 开启驼峰命名自动映射
+确认是否开启了浏览器 Cookie，并确保验证码请求与登录请求在同一会话中。
 
-## 技术支持
+### 3. 数据库连接失败
 
-### 官方文档
-- Spring: https://spring.io/projects/spring-framework
-- Spring MVC: https://docs.spring.io/spring-framework/docs/current/reference/html/web.html
-- MyBatis: https://mybatis.org/mybatis-3/zh/index.html
-- Maven: https://maven.apache.org/guides/
+检查：
 
-### 常用命令
-```bash
-# Maven
-mvn clean                    # 清理
-mvn compile                  # 编译
-mvn package                  # 打包
-mvn install                  # 安装
+- MySQL 是否启动
+- `jdbc.properties` 用户名/密码是否正确
+- `shop_db` 是否已成功导入
 
-# Tomcat
-startup.bat/startup.sh       # 启动
-shutdown.bat/shutdown.sh     # 关闭
-```
+## 项目定位
 
-## 开发计划
+本项目主要用于学习与演示，不包含生产级安全加固（如完整权限系统、限流、审计、分布式事务等）。
 
-### 已完成
-- ✅ SSM框架搭建
-- ✅ 用户管理功能
-- ✅ 商品管理功能
-- ✅ 购物车功能
-- ✅ 订单管理功能
-- ✅ 后台管理功能
-
-### 待优化
-- ⏳ 添加全局异常处理
-- ⏳ 添加参数验证
-- ⏳ 添加操作日志
-- ⏳ 优化分页显示
-- ⏳ 添加图片上传功能
-- ⏳ 前后端分离改造
-
-## 版本历史
-
-### v2.0.0 (2026-01-17)
-- 重构为SSM框架
-- 使用Spring IoC和AOP
-- 使用MyBatis ORM
-- 使用Maven管理依赖
-- 添加拦截器
-- 添加日志管理
-
-### v1.0.0 (2024-12)
-- 初始版本
-- 使用JSP + Servlet
-- 使用JDBC操作数据库
-
-## 许可证
-
-本项目仅供学习交流使用。
-
-## 联系方式
-
-如有问题或建议，欢迎反馈。
+如你计划用于生产，请先补齐安全和工程化能力后再上线。
 
 ---
+
+如果这个仓库要用于求职展示，建议在 `docs/` 目录补充以下内容：
+
+- 页面截图（首页、购物车、后台看板）
+- 数据库 ER 图
+- 关键业务流程图（下单/支付/发货）
